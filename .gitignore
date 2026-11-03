@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.token
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+
+# Node
+node_modules/
+
+# Runtime data
+data/
+logs/
+*.log
+
+# Backups
+backups/
+backup/
+*.backup*
+*.bak
+*.bqckp
+
+# OS
+.DS_Store
+Thumbs.db
+
+*.backup*
+*.bak
+*.bqckp

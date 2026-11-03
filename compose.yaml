@@ -1,0 +1,118 @@
+# NetLab Sentinel — Docker Foundation (المرحلة 2)
+# هذا الـ network مستقل تماماً عن nls-br0 (مختبر الـ namespaces). ما في ربط بينهم.
+name: nls-docker
+
+services:
+  honeypot:
+    build: ./services/honeypot
+    image: nls/sentinel-honeypot:0.1
+    container_name: nls-honeypot
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HONEYPOT_PORT: "8089"
+      HONEYPOT_DATA_DIR: /data
+    ports:
+      - "127.0.0.1:8089:8089"
+      - "10.77.0.1:8089:8089"
+    volumes:
+      - ./data/honeypot:/data
+    tmpfs: ["/tmp:size=16m"]
+    networks: [core_net]
+    mem_limit: 128m
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+  core:
+    build: ./services/core
+    image: nls/sentinel-core:0.1
+    container_name: nls-core
+    user: "${NLS_UID:-1000}:${NLS_GID:-1000}"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NLS_DATA_DIR: /data
+      NLS_PORT: "8088"
+    ports:
+      - "127.0.0.1:${NLS_CORE_PORT:-8088}:8088"   # localhost فقط
+    volumes:
+      - ./data/core:/data
+    tmpfs: ["/tmp:size=16m"]
+    networks: [core_net]
+    mem_limit: 128m
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8088/healthz', timeout=2).status==200 else 1)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+
+  dashboard:
+    build: ./services/dashboard
+    image: nls/sentinel-dashboard:0.1
+    container_name: nls-dashboard
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      NLS_DATA_DIR: /data
+      NLS_STATE_DIR: /state
+      DASHBOARD_PORT: "8090"
+      AI_ANALYZER_URL: "http://nls-ai-analyzer:8091"
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./data/core:/data:ro
+      - ./data/dashboard:/state:rw
+    tmpfs: ["/tmp:size=16m"]
+    networks: [core_net]
+    mem_limit: 128m
+    pids_limit: 64
+
+
+  ai_analyzer:
+    build: ./services/ai_analyzer
+    image: nls/sentinel-ai:0.1
+    container_name: nls-ai-analyzer
+    ports:
+      - "127.0.0.1:8091:8091"
+    user: "1000:1000"
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      AI_PORT: "8091"
+      OLLAMA_URL: "http://172.29.77.1:11434"
+      OLLAMA_MODEL: "qwen3.5:0.8b"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [core_net]
+    tmpfs: ["/tmp:size=16m"]
+    mem_limit: 128m
+    pids_limit: 64
+
+networks:
+  core_net:
+    name: nls-core-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${NLS_DOCKER_SUBNET:-172.29.77.0/24}
+    driver_opts:
+      com.docker.network.bridge.name: nls-dkr0
