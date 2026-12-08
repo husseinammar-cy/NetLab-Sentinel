@@ -280,3 +280,13 @@ GitHub: [@husseinammr](https://github.com/husseinammr)
   <strong>NetLab Sentinel</strong><br>
   نحو بيئة أمنية ذكية لفهم التهديدات ومراقبتها وتحليلها.
 </p>
+
+
+<!-- author-footer -->
+---
+
+<div align="center">
+
+**Developed by [Hussein Ammar](https://github.com/husseinammr)** · حسين عمار
+
+</div>
