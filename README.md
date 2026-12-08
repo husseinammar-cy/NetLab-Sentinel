@@ -165,7 +165,7 @@
 ### 1. تحميل المشروع
 
 ```bash
-git clone https://github.com/husseinammr/NetLab-Sentinel.git
+git clone https://github.com/husseinammar-cy/NetLab-Sentinel.git
 cd NetLab-Sentinel
 ```
 
@@ -272,7 +272,7 @@ NetLab-Sentinel/
 
 طالب أمن سيبراني | مهتم بأمن الشبكات والذكاء الاصطناعي والبحث الأمني.
 
-GitHub: [@husseinammr](https://github.com/husseinammr)
+GitHub: [@husseinammar-cy](https://github.com/husseinammar-cy)
 
 ---
 
@@ -287,6 +287,6 @@ GitHub: [@husseinammr](https://github.com/husseinammr)
 
 <div align="center">
 
-**Developed by [Hussein Ammar](https://github.com/husseinammr)** · حسين عمار
+**Developed by [Hussein Ammar](https://github.com/husseinammar-cy)** · حسين عمار
 
 </div>
